@@ -1,9 +1,9 @@
 export interface messageObject {
     chatID: string,
-    message:string
+    message: Message
 }
 
 export interface Message {
-    sender: string; // กำหนดให้ sender เป็นได้แค่ 2 ค่านี้
+    sender: string;
     text: string;
 }

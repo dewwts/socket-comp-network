@@ -1,6 +1,8 @@
 'use client'
 import React from 'react';
 import { useRouter } from 'next/navigation';
+import { useSocket } from '@/app/context/SocketProvider';
+import { Message } from '@/app/lib/model/Message';
 const mockChats = [
     { id: 'chat-1', name: 'กวินนา', lastMessage: 'สวัสดี! สบายดีไหม?', timestamp: '10:45 AM', avatarColor: 'bg-blue-500' },
     { id: 'chat-2', name: 'ธนพล', lastMessage: 'ไว้เจอกันพรุ่งนี้นะ', timestamp: 'เมื่อวาน', avatarColor: 'bg-green-500' },
@@ -13,8 +15,16 @@ const mockChats = [
 
 export default function ChatList() {
     const router = useRouter();
-
+    const {sendJoin, isConnected , messages} = useSocket() as {
+        sendJoin: (cid: string)=>void,
+        isConnected:boolean,
+        messages: Record<string, Message[]>
+    }
+    if (!isConnected) {
+        return <div>Connecting...</div>; 
+    }
     const handleChatClick = (chatId: string) => {
+        // sendJoin(chatId)
         router.push(`/auth/chat/${chatId}`);
     };
 

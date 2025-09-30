@@ -4,6 +4,7 @@ import {parse} from "url"
 import next from "next"
 import { Server } from 'socket.io'
 import { messageObject } from './app/lib/model/Message'
+import { Epilogue } from 'next/font/google';
 
 const dev = process.env.NODE_ENV !== 'production'
 const hostname = 'localhost'
@@ -33,12 +34,22 @@ app.prepare().then(()=>{
             userSocket[uid] = socket.id
         }
         socket.on('join_chat', (chatID: string)=>{
-            socket.join(chatID)
-            console.log(`User ${uid} with socket ID ${socket.id} joined room ${chatID}`);
+            try{
+                socket.join(chatID)
+                console.log(`User ${uid} with socket ID ${socket.id} joined room ${chatID}`);
+            }catch(err: unknown){
+                if (err instanceof Error){
+                    console.error(err.message);
+                }else{
+                    console.error("Something went wrong");
+                }
+            }
+            
         })
         socket.on('send_message',(object:messageObject)=>{
-            const {chatID, message} = object
-            io.to(chatID).emit('receive_message',message)
+            const {chatID} = object
+            console.log(`User ${uid} send message to chat ${chatID}`);
+            io.to(chatID).emit('receive_message',object)
         })
         socket.on('disconnect',()=>{
             for (const [uid, sid] of Object.entries(userSocket)){

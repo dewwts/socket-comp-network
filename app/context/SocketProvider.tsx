@@ -7,8 +7,9 @@ import {Message, messageObject} from '@/app/lib/model/Message'
 
 interface SocketContextType {
     isConnected: boolean,
-    messages: Message[],
-    sendMessage: (message:messageObject)=>void
+    messages: Record<string, Message[]>,
+    sendMessage: (message:messageObject)=>void,
+    sendJoin:  (cid:string)=>void
 }
 
 // const token = "1"
@@ -28,7 +29,7 @@ export const useSocket = ()=>{
 export const SocketProvider = ({children} : {children: React.ReactNode})=>{
     const {user} = useAuth()
     const [isConnected, setIsConnected] = useState<boolean>(false)
-    const [messages, setMessages] = useState<Message[]>([])
+    const [messages, setMessages] = useState<Record<string, Message[]>>({})
     const [socket, setSocket] = useState<Socket | null>(null)
     
     useEffect(()=>{
@@ -42,8 +43,15 @@ export const SocketProvider = ({children} : {children: React.ReactNode})=>{
                 function onDisconnected(){
                     setIsConnected(false)
                 }
-                function addMessage(message: Message){
-                    setMessages((previous)=>[...previous, message])
+                function addMessage(payload: messageObject){
+                    const { chatID, message } = payload;
+                    setMessages((prevMessages) => {
+                        const oldMessages = prevMessages[chatID] || [];
+                        return {
+                        ...prevMessages,
+                        [chatID]: [...oldMessages, message],
+                    };
+                });
                 }
                 newSocket.on('connect', onConnect);
                 newSocket.on('disconnect', onDisconnected);
@@ -73,8 +81,15 @@ export const SocketProvider = ({children} : {children: React.ReactNode})=>{
             console.error("Socket is not found");
         }
     }
+    const sendJoin = (cid:string )=>{
+        if (socket){
+            socket.emit('join_chat',cid)
+            return
+        }
+        console.error("Socket is not found");
+    }
     return (
-        <SocketContext.Provider value={{isConnected, messages, sendMessage}}>
+        <SocketContext.Provider value={{isConnected, messages, sendMessage, sendJoin}}>
             {children}
         </SocketContext.Provider>
     )

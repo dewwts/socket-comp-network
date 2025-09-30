@@ -3,7 +3,8 @@
 import { useSocket } from "@/app/context/SocketProvider"
 import { useParams, useRouter } from "next/navigation";
 import React, { useState, useEffect, useRef } from 'react';
-import { Message } from "@/app/lib/model/Message";
+import { Message, messageObject } from "@/app/lib/model/Message";
+import { createClient } from "@/app/lib/supabase/client";
 // Interface สำหรับข้อมูลผู้ร่วมสนทนา
 interface ParticipantInfo {
     name: string;
@@ -33,58 +34,62 @@ const mockMessages: Message[] = [
 
 export default function Chat() {
     const params = useParams();
-    const router = useRouter();
-
-    // ✅ FIX 1: ตรวจสอบและแปลง cid ให้เป็น string ก่อนใช้งาน
-    const cid = Array.isArray(params.cid) ? params.cid[0] : params.cid;
-
-    // ✅ FIX 2: กำหนด Type ให้ messages ที่มาจาก useSocket
-    // หมายเหตุ: คุณอาจต้องไปแก้ที่ SocketProvider ให้คืนค่า messages เป็น Message[]
-    const { isConnected, messages, sendMessage } = useSocket() as {
-        isConnected: boolean;
-        messages: Message[]; // บอกว่า messages คืออาร์เรย์ของ Message
-        sendMessage: (payload: { chatID: string; message: string; }) => void;
-    };
-    
+    const { isConnected, messages, sendMessage, sendJoin } = useSocket();
     const [inputValue, setInputValue] = useState("");
-    
-    // ✅ FIX 3: กำหนด Type ให้ useRef เป็น HTMLDivElement
+    const [currentUserId, setCurrentUserId] = useState<string | null>(null); // State สำหรับเก็บ ID ของผู้ใช้ปัจจุบัน
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
-    // useEffect จะทำงานเมื่อ messages เปลี่ยนแปลง
+    const cid = Array.isArray(params.cid) ? params.cid[0] : params.cid;
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            const supabase = createClient();
+            const { data: { user } } = await supabase.auth.getUser();
+            if (user) {
+                setCurrentUserId(user.id);
+            }
+        };
+        fetchUser();
+    }, []);
+
+    useEffect(() => {
+        if (isConnected && typeof cid === 'string') {
+            sendJoin(cid);
+        }
+    }, [isConnected, cid, sendJoin]);
+    const currentMessages = (cid && messages[cid]) ? messages[cid] : [];
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, [messages]);
-
-    // จัดการกรณีที่ไม่มี cid หรือหาข้อมูลไม่เจอ
-    if (typeof cid !== 'string') {
-        // สามารถแสดงหน้า Loading หรือ Redirect ไปหน้าหลัก
-        return <div className="p-4">Invalid Chat ID</div>;
+    }, [currentMessages]);
+    if (typeof cid !== 'string' || !cid) {
+        return <div className="p-4 text-center">Invalid or Missing Chat ID</div>;
     }
-
     const chatInfo = chatParticipantsData[cid] || { name: 'Unknown User', avatarColor: 'bg-gray-500' };
 
-    if (!isConnected) {
-        // router.push('/auth/sign-in'); // การ redirect ใน render อาจทำให้เกิด loop
-        // ควรจัดการ state loading แล้วค่อย redirect ใน useEffect จะดีกว่า
-        return <div>Connecting...</div>; 
+    if (!isConnected || !currentUserId) {
+        return <div>Connecting and fetching user...</div>;
     }
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (inputValue.trim()) {
-            sendMessage({
-                chatID: cid, // ตอนนี้ cid เป็น string ที่ปลอดภัยแล้ว
-                message: inputValue.trim()
-            });
+        if (inputValue.trim() && currentUserId) {
+            const messagePayload: Message = {
+                sender: currentUserId,
+                text: inputValue.trim()
+            };
+            const payload: messageObject = {
+                chatID: cid,
+                message: messagePayload
+            };
+            sendMessage(payload);
             setInputValue("");
         }
     };
 
+
     return (
         <div className="min-h-screen bg-gray-100 flex flex-col font-sans">
             <div className="flex flex-col h-screen w-full max-w-2xl mx-auto bg-white shadow-lg">
-                {/* Header */}
                 <header className="flex items-center px-4 py-3 border-b border-gray-200 bg-white sticky top-0 z-10">
                     <div className={`w-10 h-10 rounded-full ${chatInfo.avatarColor} flex items-center justify-center mr-3`}>
                         <span className="text-white text-lg font-bold">{chatInfo.name.charAt(0)}</span>
@@ -92,10 +97,8 @@ export default function Chat() {
                     <h2 className="text-xl font-bold text-gray-800">{chatInfo.name}</h2>
                 </header>
 
-                {/* Messages Area */}
                 <div className="flex-1 overflow-y-auto p-6 space-y-4">
-                    {/* ใช้ mockMessages หรือ messages จาก socket */}
-                    {messages.map((msg, index) => (
+                    {currentMessages.map((msg, index) => (
                         <div key={index} className={`flex items-end gap-2 ${msg.sender === 'me' ? 'justify-end' : 'justify-start'}`}>
                             {msg.sender === 'other' && (
                                 <div className={`w-8 h-8 rounded-full ${chatInfo.avatarColor} flex-shrink-0 flex items-center justify-center`}>
@@ -110,7 +113,6 @@ export default function Chat() {
                     <div ref={messagesEndRef} />
                 </div>
 
-                {/* Input Form */}
                 <div className="p-4 bg-white border-t border-gray-200">
                     <form onSubmit={handleSubmit} className="flex items-center space-x-3">
                         <input
@@ -124,7 +126,6 @@ export default function Chat() {
                             type="submit"
                             className="bg-blue-500 text-white rounded-full p-3 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
                         >
-                            {/* SVG Icon */}
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 transform rotate-90" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                             </svg>
