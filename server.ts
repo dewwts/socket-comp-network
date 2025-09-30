@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { createServer } from 'http'
 import {parse} from "url"
 import next from "next"
@@ -6,6 +7,7 @@ import { messageObject } from './app/lib/model/Message'
 
 const dev = process.env.NODE_ENV !== 'production'
 const hostname = 'localhost'
+console.log(process.env.PORT, "yeah");
 const port = Number(process.env.PORT) || 3001
 
 const app = next({dev, hostname, port})
@@ -30,6 +32,10 @@ app.prepare().then(()=>{
         if (uid){
             userSocket[uid] = socket.id
         }
+        socket.on('join_chat', (chatID: string)=>{
+            socket.join(chatID)
+            console.log(`User ${uid} with socket ID ${socket.id} joined room ${chatID}`);
+        })
         socket.on('send_message',(object:messageObject)=>{
             const {chatID, message} = object
             io.to(chatID).emit('receive_message',message)
@@ -41,7 +47,7 @@ app.prepare().then(()=>{
                     break
                 }
             }
-            console.log(`${socket.id} is disconnected`);
+            console.log(`user: ${uid} ${socket.id} is disconnected`);
         })
     })
     httpServer.once("error", (err)=>{

@@ -1,11 +1,25 @@
+'use client'
+import { useEffect } from "react"
+import { createClient } from "./lib/supabase/client"
+import { useRouter } from "next/navigation"
 
 export default function Home() {
-  const handleSubmit = ()=>{
-
-  }
+  const supabase = createClient()
+  const router = useRouter()
+  useEffect(()=>{
+    const checkSignIn = async()=>{
+      const { data } = await supabase.auth.getSession();
+      if (data.session) {
+          router.push("/auth/chat");
+      } else {
+          router.push('/auth/sign-in');
+      }
+    }
+    checkSignIn()
+  },[])
   return (
-    <form onSubmit={handleSubmit}>
+    <div>
 
-    </form>
+    </div> 
   )
 }

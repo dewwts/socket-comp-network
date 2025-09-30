@@ -1,3 +1,4 @@
+'use client'
 import type {User} from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useState } from "react";
 import { createClient } from '../lib/supabase/client';

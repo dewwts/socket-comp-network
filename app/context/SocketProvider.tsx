@@ -3,11 +3,11 @@ import React, {createContext, useContext, useEffect, useState} from "react"
 import {CreateSocketConnection} from "@/app/lib/socket"
 import { useAuth } from "./AuthProvider"
 import { Socket } from "socket.io-client"
-import {messageObject} from '@/app/lib/model/Message'
+import {Message, messageObject} from '@/app/lib/model/Message'
 
 interface SocketContextType {
     isConnected: boolean,
-    messages: string[],
+    messages: Message[],
     sendMessage: (message:messageObject)=>void
 }
 
@@ -28,32 +28,36 @@ export const useSocket = ()=>{
 export const SocketProvider = ({children} : {children: React.ReactNode})=>{
     const {user} = useAuth()
     const [isConnected, setIsConnected] = useState<boolean>(false)
-    const [messages, setMessages] = useState<string[]>(["Start Chat"])
+    const [messages, setMessages] = useState<Message[]>([])
     const [socket, setSocket] = useState<Socket | null>(null)
     
     useEffect(()=>{
         if (user){
             const newSocket = CreateSocketConnection(user.id) 
             setSocket(newSocket)
-            if (socket){
+            if (newSocket){
                 function onConnect(){
                     setIsConnected(true)
                 }
                 function onDisconnected(){
                     setIsConnected(false)
                 }
-                function addMessage(message: string){
+                function addMessage(message: Message){
                     setMessages((previous)=>[...previous, message])
                 }
-                socket.on('connect',onConnect)
-                socket.on('disconnect', onDisconnected)
-                socket.on('receive_message', addMessage)
-                socket.connect()
+                newSocket.on('connect', onConnect);
+                newSocket.on('disconnect', onDisconnected);
+                newSocket.on('receive_message', addMessage);
+
+                // ทำการเชื่อมต่อ
+                newSocket.connect();
                 return ()=>{
-                    socket.off('connect', onConnect),
-                    socket.off('disconnect', onDisconnected),
-                    socket.off('receive_message', addMessage),
-                    socket.disconnect()
+                    console.log('Cleaning up socket connection...');
+                    newSocket.off('connect', onConnect),
+                    newSocket.off('disconnect', onDisconnected),
+                    newSocket.off('receive_message', addMessage),
+                    newSocket.disconnect(),
+                    setSocket(null)
                 }
             }
         }else{
