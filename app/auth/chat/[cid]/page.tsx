@@ -24,6 +24,7 @@ interface ChatInfo {
     name: string;
     isGroup: boolean;
     participants: { id: string; username: string }[];
+    otherUserId?: string;
 }
 
 function ChatContent() {
@@ -34,6 +35,8 @@ function ChatContent() {
     const [messages, setMessages] = useState<DBMessage[]>([]);
     const [chatInfo, setChatInfo] = useState<ChatInfo | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isOnline, setIsOnline] = useState(false);
+    const [lastSeen, setLastSeen] = useState<string | null>(null);
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
     const cid = Array.isArray(params.cid) ? params.cid[0] : params.cid;
@@ -83,8 +86,29 @@ function ChatContent() {
                     participants: chatData.participants.map((p: ParticipantData) => ({
                         id: p.user.id,
                         username: p.user.username || p.user.email
-                    }))
+                    })),
+                    otherUserId: !chatData.is_group ? otherParticipants[0]?.id : undefined
                 });
+
+                // Subscribe to presence for 1-on-1 chats
+                if (!chatData.is_group && otherParticipants[0]?.id) {
+                    const presenceChannel = supabase.channel(`presence:${otherParticipants[0].id}`)
+                        .on('presence', { event: 'sync' }, () => {
+                            const state = presenceChannel.presenceState()
+                            setIsOnline(Object.keys(state).length > 0)
+                        })
+                        .subscribe()
+
+                    // Check initial presence
+                    const { data: presenceData } = await supabase
+                        .from('user_presence')
+                        .select('status, last_seen')
+                        .eq('user_id', otherParticipants[0].id)
+                        .single()
+
+                    setIsOnline(presenceData?.status === 'online')
+                    setLastSeen(presenceData?.last_seen || null)
+                }
             }
 
             // Fetch messages
@@ -153,13 +177,44 @@ function ChatContent() {
         return participant?.username || 'Unknown';
     };
 
+    const formatLastSeen = (lastSeenDate: string | null) => {
+        if (!lastSeenDate) return '';
+
+        const now = new Date();
+        const lastSeen = new Date(lastSeenDate);
+        const diffMs = now.getTime() - lastSeen.getTime();
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffHours = Math.floor(diffMs / 3600000);
+        const diffDays = Math.floor(diffMs / 86400000);
+
+        if (diffMins < 1) return 'Active just now';
+        if (diffMins < 60) return `Active ${diffMins} นาทีที่แล้ว`;
+        if (diffHours < 24) return `Active ${diffHours} ชั่วโมงที่แล้ว`;
+        if (diffDays < 7) return `Active ${diffDays} วันที่แล้ว`;
+
+        return `Active เมื่อ ${lastSeen.toLocaleDateString('th-TH', {
+            day: 'numeric',
+            month: 'short',
+            year: lastSeen.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
+        })}`;
+    };
+
     return (
         <div className="flex flex-col h-screen bg-gray-50">
             {/* Chat Header */}
-            <header className="bg-white p-4 border-b border-gray-300">
-                <h1 className="text-xl font-semibold text-gray-900">{chatInfo.name}</h1>
-                {chatInfo.isGroup && (
-                    <p className="text-sm text-gray-500">{chatInfo.participants.length} members</p>
+            <header className="bg-white p-4 border-b border-gray-200 shadow-sm">
+                <div className="flex items-center gap-2">
+                    <h1 className="text-lg font-semibold text-gray-900">{chatInfo.name}</h1>
+                    {!chatInfo.isGroup && isOnline && (
+                        <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    )}
+                </div>
+                {chatInfo.isGroup ? (
+                    <p className="text-xs text-gray-500 mt-0.5">{chatInfo.participants.length} members</p>
+                ) : (
+                    <p className="text-xs text-gray-500 mt-0.5">
+                        {isOnline ? 'Active now' : formatLastSeen(lastSeen)}
+                    </p>
                 )}
             </header>
 
@@ -197,20 +252,20 @@ function ChatContent() {
             </div>
 
             {/* Chat Input */}
-            <footer className="bg-white border-t border-gray-300 p-4">
-                <form onSubmit={handleSubmit} className="flex items-center">
+            <footer className="bg-white border-t border-gray-200 p-4">
+                <form onSubmit={handleSubmit} className="flex items-center gap-3">
                     <input
                         type="text"
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         placeholder="Type a message..."
-                        className="flex-1 p-2 rounded-md border border-gray-400 focus:outline-none focus:border-gray-800"
+                        className="flex-1 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:border-gray-800 focus:ring-2 focus:ring-gray-100 transition-all bg-gray-50 text-[15px] text-gray-900 placeholder:text-gray-400"
                         autoComplete="off"
                     />
                     <button
                         type="submit"
                         disabled={!inputValue.trim()}
-                        className="bg-gray-800 text-white px-4 py-2 rounded-md ml-2 hover:bg-gray-900 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
+                        className="bg-gray-900 text-white px-6 py-3 rounded-full font-medium hover:bg-gray-800 transition-all disabled:bg-gray-300 disabled:cursor-not-allowed disabled:opacity-50 shadow-sm active:scale-95"
                     >
                         Send
                     </button>

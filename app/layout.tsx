@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Anuphan } from "next/font/google";
+import { Kanit } from "next/font/google";
 import "./globals.css";
 
-const anuphan = Anuphan({
-  variable: "--font-anuphan",
+const kanit = Kanit({
+  variable: "--font-kanit",
   subsets: ["latin", "thai"],
-  weight: ["100", "200", "300", "400", "500", "600", "700"],
+  weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
 export const metadata: Metadata = {
@@ -19,11 +19,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="th">
-      <body
-        className={anuphan.className}
-        style={{ fontFamily: 'var(--font-anuphan), sans-serif' }}
-      >
+    <html lang="th" className={kanit.variable}>
+      <body>
         {children}
       </body>
     </html>

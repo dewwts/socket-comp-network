@@ -51,42 +51,42 @@ export default function ChatSidebar({
     };
 
     return (
-        <div className="w-full bg-white border-r border-gray-300 flex flex-col h-screen">
+        <div className="w-full bg-white border-r border-gray-200 flex flex-col h-screen">
             {/* Sidebar Header */}
-            <header className="p-4 border-b border-gray-300 flex justify-between items-center bg-gray-900 text-white">
+            <header className="px-4 py-3 border-b border-gray-200 flex justify-between items-center bg-white">
                 <div className="flex items-center gap-2">
-                    <h1 className="text-xl font-semibold">Messages</h1>
+                    <h1 className="text-xl font-bold text-gray-900">Chats</h1>
                     {totalUnread > 0 && (
-                        <span className="px-2 py-0.5 bg-red-500 text-white text-xs font-semibold rounded-full">
+                        <span className="px-2 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full">
                             {totalUnread}
                         </span>
                     )}
                 </div>
-                <div className="relative flex items-center gap-2">
+                <div className="flex items-center gap-1">
                     <button
                         onClick={onNewChat}
-                        className="p-2 hover:bg-gray-700 rounded-full transition-colors"
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                         title="New Chat"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
                         </svg>
                     </button>
                     <button
                         onClick={onCreateGroup}
-                        className="p-2 hover:bg-gray-700 rounded-full transition-colors"
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                         title="New Group"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </button>
                     <button
                         onClick={onSignOut}
-                        className="p-2 hover:bg-gray-700 rounded-full transition-colors"
+                        className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                         title="Sign Out"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
                     </button>
@@ -94,7 +94,7 @@ export default function ChatSidebar({
             </header>
 
             {/* Contact List */}
-            <div className="overflow-y-auto flex-1 p-3">
+            <div className="overflow-y-auto flex-1">
                 {chats.length === 0 ? (
                     <div className="flex flex-col items-center justify-center py-16 px-4">
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-16 w-16 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -107,30 +107,30 @@ export default function ChatSidebar({
                     chats.map((chat) => (
                         <div
                             key={chat.id}
-                            className={`flex items-center mb-2 cursor-pointer hover:bg-gray-100 p-2 rounded-md transition-colors ${
+                            className={`flex items-center px-3 py-3 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 ${
                                 selectedChatId === chat.id ? 'bg-gray-100' : ''
                             }`}
                             onClick={() => onChatSelect(chat.id)}
                         >
-                            <div className="w-12 h-12 rounded-full mr-3 flex-shrink-0">
-                                <div className={`w-12 h-12 rounded-full ${getAvatarColor(getChatAvatarId(chat))} flex items-center justify-center`}>
-                                    <span className="text-white text-base font-semibold">
+                            <div className="relative mr-3 flex-shrink-0">
+                                <div className={`w-14 h-14 rounded-full ${getAvatarColor(getChatAvatarId(chat))} flex items-center justify-center`}>
+                                    <span className="text-white text-lg font-semibold">
                                         {getChatName(chat).charAt(0).toUpperCase()}
                                     </span>
                                 </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between">
-                                    <h2 className="text-base font-semibold text-gray-900 truncate">
+                                <div className="flex items-baseline justify-between mb-1">
+                                    <h2 className="text-[15px] font-semibold text-gray-900 truncate">
                                         {getChatName(chat)}
                                     </h2>
                                     {chat.unread_count > 0 && (
-                                        <span className="ml-2 px-2 py-0.5 bg-red-500 text-white text-xs font-semibold rounded-full flex-shrink-0">
-                                            {chat.unread_count}
+                                        <span className="ml-2 min-w-[20px] h-5 px-1.5 bg-red-500 text-white text-xs font-bold rounded-full flex items-center justify-center flex-shrink-0">
+                                            {chat.unread_count > 99 ? '99+' : chat.unread_count}
                                         </span>
                                     )}
                                 </div>
-                                <p className="text-sm text-gray-600 truncate">
+                                <p className={`text-[13px] truncate ${chat.unread_count > 0 ? 'text-gray-900 font-medium' : 'text-gray-500'}`}>
                                     {getLastMessagePreview(chat)}
                                 </p>
                             </div>

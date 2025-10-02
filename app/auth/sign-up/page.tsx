@@ -145,7 +145,7 @@ export default function SignUp() {
                                         type="text"
                                         id="username"
                                         placeholder="Your username"
-                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.username ? 'border-red-500' : ''}`}
+                                        className={`block w-full px-4 py-3 placeholder-gray-400 text-gray-900 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.username ? 'border-red-500' : ''}`}
                                         {...register('username', { required: 'Username is required' })}
                                         disabled={isSubmitting || !!success}
                                     />
@@ -160,7 +160,7 @@ export default function SignUp() {
                                         type="email"
                                         id="email"
                                         placeholder="Email address"
-                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.email ? 'border-red-500' : ''}`}
+                                        className={`block w-full px-4 py-3 placeholder-gray-400 text-gray-900 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.email ? 'border-red-500' : ''}`}
                                         {...register('email', {
                                             required: "Email is required",
                                             pattern: {
@@ -181,7 +181,7 @@ export default function SignUp() {
                                         type="password"
                                         id="password"
                                         placeholder="Password (min. 8 character)"
-                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.password ? 'border-red-500' : ''}`}
+                                        className={`block w-full px-4 py-3 placeholder-gray-400 text-gray-900 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.password ? 'border-red-500' : ''}`}
                                         {...register('password', {
                                             required: "Password is required",
                                             minLength: {
@@ -202,7 +202,7 @@ export default function SignUp() {
                                         type="password"
                                         id="confirm_password"
                                         placeholder="Confirm your password"
-                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.confirm_password ? 'border-red-500' : ''}`}
+                                        className={`block w-full px-4 py-3 placeholder-gray-400 text-gray-900 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.confirm_password ? 'border-red-500' : ''}`}
                                         {...register('confirm_password', { required: "Please confirm your password" })}
                                         disabled={isSubmitting || !!success}
                                     />
