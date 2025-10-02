@@ -70,109 +70,163 @@ export default function SignUp() {
         }
     }
 
+    const handleGoogleSignUp = async () => {
+        try {
+            const supabase = createClient()
+            const { error } = await supabase.auth.signInWithOAuth({
+                provider: 'google',
+                options: {
+                    redirectTo: `${window.location.origin}/auth/chat`
+                }
+            })
+            if (error) {
+                setError(error.message)
+            }
+        } catch (err) {
+            if (err instanceof Error) {
+                setError(err.message)
+            } else {
+                setError("Something went wrong")
+            }
+        }
+    }
+
     return (
-        <div className="min-h-screen bg-gray-50 flex flex-col justify-center items-center p-4">
-            <div className="max-w-md w-full mx-auto bg-white rounded-xl shadow-lg p-8">
-                <div className="text-center mb-8">
-                    <h1 className="text-3xl font-bold text-gray-800">สร้างบัญชีผู้ใช้ใหม่</h1>
-                    <p className="text-gray-500 mt-2">เข้าร่วมกับเราวันนี้!</p>
-                </div>
-                
-                <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                    {/* Display general error messages */}
-                    {error && (
-                        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-4" role="alert">
-                            <span className="block sm:inline">{error}</span>
+        <section className="py-12 bg-white sm:py-16 lg:py-20">
+            <div className="px-4 mx-auto sm:px-6 lg:px-8 max-w-7xl">
+                <div className="max-w-sm mx-auto">
+                    <div className="text-center">
+                        <img className="w-auto h-12 mx-auto" src="https://landingfoliocom.imgix.net/store/collection/clarity-dashboard/images/logo-symbol.svg" alt="" />
+                        <h1 className="mt-12 text-3xl font-bold text-gray-900">Create your account</h1>
+                        <p className="mt-4 text-sm font-medium text-gray-500">Join us today and start connecting with others.</p>
+                    </div>
+
+                    <div className="mt-12">
+                        <button
+                            type="button"
+                            onClick={handleGoogleSignUp}
+                            className="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold leading-5 text-gray-600 transition-all duration-200 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                        >
+                            <img className="w-5 h-5 mr-2" src="https://landingfoliocom.imgix.net/store/collection/clarity-dashboard/images/previews/sign-in/1/google-logo.svg" alt="" />
+                            Sign up with Google
+                        </button>
+                    </div>
+
+                    <div className="relative mt-6">
+                        <div className="absolute inset-0 flex items-center">
+                            <div className="w-full border-t border-gray-200"></div>
                         </div>
-                    )}
-                    
-                    {/* Display success message */}
-                    {success && (
-                        <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg relative mb-4" role="alert">
-                            <span className="block sm:inline">{success}</span>
+
+                        <div className="relative flex justify-center">
+                            <span className="px-2 text-sm text-gray-400 bg-white"> or </span>
                         </div>
-                    )}
-
-                    {/* Email Input */}
-                    <div className="mb-4">
-                        <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">อีเมล</label>
-                        <input 
-                            id="email"
-                            type="email" 
-                            className={`w-full px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${errors.email ? 'border-red-500' : 'border-gray-300'}`}
-                            {...register('email', { 
-                                required: "กรุณากรอกอีเมลของคุณ",
-                                pattern: {
-                                    value: /^\S+@\S+$/i,
-                                    message: "รูปแบบอีเมลไม่ถูกต้อง"
-                                }
-                            })}
-                            disabled={isSubmitting || !!success}
-                        />
-                        {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
                     </div>
 
-                    {/* Username Input */}
-                    <div className="mb-4">
-                        <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">ชื่อผู้ใช้</label>
-                        <input 
-                            id="username"
-                            type='text' 
-                            className={`w-full px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${errors.username ? 'border-red-500' : 'border-gray-300'}`}
-                            {...register('username', { required: 'กรุณาระบุชื่อผู้ใช้' })}
-                            disabled={isSubmitting || !!success}
-                        />
-                        {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username.message}</p>}
+                    <form onSubmit={handleSubmit(onSubmit)} method="POST" className="mt-4">
+                        {/* Display general error messages */}
+                        {error && (
+                            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg relative mb-4" role="alert">
+                                <span className="block sm:inline">{error}</span>
+                            </div>
+                        )}
+
+                        {/* Display success message */}
+                        {success && (
+                            <div className="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg relative mb-4" role="alert">
+                                <span className="block sm:inline">{success}</span>
+                            </div>
+                        )}
+
+                        <div className="space-y-4">
+                            <div>
+                                <label htmlFor="username" className="text-sm font-bold text-gray-900"> Username </label>
+                                <div className="mt-2">
+                                    <input
+                                        type="text"
+                                        id="username"
+                                        placeholder="Your username"
+                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.username ? 'border-red-500' : ''}`}
+                                        {...register('username', { required: 'Username is required' })}
+                                        disabled={isSubmitting || !!success}
+                                    />
+                                    {errors.username && <p className="text-red-500 text-xs mt-1">{errors.username.message}</p>}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="email" className="text-sm font-bold text-gray-900"> Email </label>
+                                <div className="mt-2">
+                                    <input
+                                        type="email"
+                                        id="email"
+                                        placeholder="Email address"
+                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.email ? 'border-red-500' : ''}`}
+                                        {...register('email', {
+                                            required: "Email is required",
+                                            pattern: {
+                                                value: /^\S+@\S+$/i,
+                                                message: "Invalid email format"
+                                            }
+                                        })}
+                                        disabled={isSubmitting || !!success}
+                                    />
+                                    {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email.message}</p>}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="password" className="text-sm font-bold text-gray-900"> Password </label>
+                                <div className="mt-2">
+                                    <input
+                                        type="password"
+                                        id="password"
+                                        placeholder="Password (min. 8 character)"
+                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.password ? 'border-red-500' : ''}`}
+                                        {...register('password', {
+                                            required: "Password is required",
+                                            minLength: {
+                                                value: 8,
+                                                message: "Password must be at least 8 characters"
+                                            }
+                                        })}
+                                        disabled={isSubmitting || !!success}
+                                    />
+                                    {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
+                                </div>
+                            </div>
+
+                            <div>
+                                <label htmlFor="confirm_password" className="text-sm font-bold text-gray-900"> Confirm Password </label>
+                                <div className="mt-2">
+                                    <input
+                                        type="password"
+                                        id="confirm_password"
+                                        placeholder="Confirm your password"
+                                        className={`block w-full px-4 py-3 placeholder-gray-500 border-gray-300 rounded-lg focus:ring-gray-900 focus:border-gray-900 sm:text-sm caret-gray-900 ${errors.confirm_password ? 'border-red-500' : ''}`}
+                                        {...register('confirm_password', { required: "Please confirm your password" })}
+                                        disabled={isSubmitting || !!success}
+                                    />
+                                    {errors.confirm_password && <p className="text-red-500 text-xs mt-1">{errors.confirm_password.message}</p>}
+                                </div>
+                            </div>
+
+                            <div>
+                                <button
+                                    type="submit"
+                                    className="inline-flex items-center justify-center w-full px-6 py-3 text-sm font-semibold leading-5 text-white transition-all duration-200 bg-gray-900 border border-transparent rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 hover:bg-gray-800 disabled:bg-gray-400 disabled:cursor-not-allowed"
+                                    disabled={isSubmitting || !!success}
+                                >
+                                    {isSubmitting ? 'Creating account...' : 'Sign up'}
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div className="mt-6 text-center">
+                        <p className="text-sm font-medium text-gray-900">Already have an account? <a href="/auth/sign-in" title="" className="font-bold hover:underline"> Sign in </a></p>
                     </div>
-
-                    {/* Password Input */}
-                    <div className="mb-4">
-                        <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">รหัสผ่าน</label>
-                        <input 
-                            id="password"
-                            type="password" 
-                            className={`w-full px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${errors.password ? 'border-red-500' : 'border-gray-300'}`}
-                            {...register('password', { 
-                                required: "กรุณากรอกรหัสผ่าน",
-                                minLength: {
-                                    value: 6,
-                                    message: "รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร"
-                                }
-                            })}
-                            disabled={isSubmitting || !!success}
-                        />
-                        {errors.password && <p className="text-red-500 text-xs mt-1">{errors.password.message}</p>}
-                    </div>
-
-                    {/* Confirm Password Input */}
-                    <div className="mb-6">
-                        <label htmlFor="confirm_password" className="block text-sm font-medium text-gray-700 mb-1">ยืนยันรหัสผ่าน</label>
-                        <input 
-                            id="confirm_password"
-                            type="password" 
-                            className={`w-full px-4 py-2 border rounded-lg text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors ${errors.confirm_password ? 'border-red-500' : 'border-gray-300'}`}
-                            {...register('confirm_password', { required: "กรุณายืนยันรหัสผ่าน" })}
-                            disabled={isSubmitting || !!success} 
-                        />
-                        {errors.confirm_password && <p className="text-red-500 text-xs mt-1">{errors.confirm_password.message}</p>}
-                    </div>
-
-                    {/* Submit Button */}
-                    <button 
-                        type="submit" 
-                        className="w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed"
-                        disabled={isSubmitting || !!success}
-                    >
-                        {isSubmitting ? 'กำลังสมัคร...' : 'ยืนยันการสมัคร'}
-                    </button>
-                </form>
-
-                <div className="text-center mt-6">
-                    <p className="text-sm text-gray-600">
-                        มีบัญชีอยู่แล้ว? <a href="/auth/sign-in" className="font-medium text-blue-600 hover:text-blue-500">เข้าสู่ระบบที่นี่</a>
-                    </p>
                 </div>
             </div>
-        </div>
+        </section>
     )
 }

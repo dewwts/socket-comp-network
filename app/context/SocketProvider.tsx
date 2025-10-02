@@ -61,11 +61,11 @@ export const SocketProvider = ({children} : {children: React.ReactNode})=>{
                 newSocket.connect();
                 return ()=>{
                     console.log('Cleaning up socket connection...');
-                    newSocket.off('connect', onConnect),
-                    newSocket.off('disconnect', onDisconnected),
-                    newSocket.off('receive_message', addMessage),
-                    newSocket.disconnect(),
-                    setSocket(null)
+                    newSocket.off('connect', onConnect);
+                    newSocket.off('disconnect', onDisconnected);
+                    newSocket.off('receive_message', addMessage);
+                    newSocket.disconnect();
+                    setSocket(null);
                 }
             }
         }else{
@@ -73,6 +73,7 @@ export const SocketProvider = ({children} : {children: React.ReactNode})=>{
             setIsConnected(false)
             setSocket(null)
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [user])
     const sendMessage = (object: messageObject)=>{
         if (socket){
